@@ -26,7 +26,7 @@ public class AriesOakSaplingBlock extends GreekSaplingBlock {
     public static final ResourceKey<Feature> TREE = ResourceKey.create(Registries.FEATURE,
             GreekTrees.id("aries_oak"));
     /** Grows nothing by itself: the square is handled in {@link #advanceTree}. */
-    private static final TreeGrower SQUARE_ONLY = new TreeGrower(TREE.identifier().toString(), WeightedList.of(),
+    private static final TreeGrower SQUARE_ONLY = new TreeGrower(WeightedList.of(),
             WeightedList.of(), WeightedList.of(), null);
     private static final int SIZE = 4;
 

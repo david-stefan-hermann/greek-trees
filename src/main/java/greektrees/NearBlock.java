@@ -1,13 +1,17 @@
 package greektrees;
 
+import java.util.Set;
+
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.phys.Vec3;
@@ -19,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
  * wood are strawberry tree leaves. Fig and cypress are both acacia wood with azalea leaves, so fig leaves are told
  * apart by the fig twigs hanging under them instead.
  */
-public record NearBlock(Block block) implements LootItemCondition {
+public record NearBlock(Block block) implements LootItemCondition.ContextUser {
     public static final MapCodec<NearBlock> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter(NearBlock::block)).apply(i, NearBlock::new));
     private static final int RADIUS = 5;
@@ -27,6 +31,16 @@ public record NearBlock(Block block) implements LootItemCondition {
     @Override
     public MapCodec<NearBlock> codec() {
         return CODEC;
+    }
+
+    @Override
+    public Set<ContextKey<?>> requiredContextParams() {
+        return Set.of(LootContextParams.ORIGIN);
+    }
+
+    @Override
+    public void validate(ValidationContext context) {
+        // Nothing of its own to check, like vanilla's LocationCheck.
     }
 
     @Override

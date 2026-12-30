@@ -726,13 +726,13 @@ final class DevSelfTest {
             int rolls = 3000, fromTree = 0, fromOther = 0, wrongKind = 0;
             for (int i = 0; i < rolls; i++) {
                 BlockPos p = treeLeaves.get(i % treeLeaves.size());
-                List<ItemStack> drops = Block.getDrops(level.getBlockState(p), level, p, null);
+                List<ItemStack> drops = Block.getDrops(level.getBlockState(p), level, p, null, null, ItemStack.EMPTY);
                 fromTree += count(drops, item);
                 for (Item kind : otherKinds) {
                     wrongKind += count(drops, kind);
                 }
                 BlockPos o = otherLeaves.get(i % otherLeaves.size());
-                fromOther += count(Block.getDrops(level.getBlockState(o), level, o, null), item);
+                fromOther += count(Block.getDrops(level.getBlockState(o), level, o, null, null, ItemStack.EMPTY), item);
             }
             if (fromTree == 0 || fromOther > 0 || wrongKind > 0) {
                 failures++;
@@ -1518,7 +1518,7 @@ final class DevSelfTest {
     private static int[] dropRange(ServerLevel level, BlockState state, BlockPos pos, Item item) {
         int min = 99, max = 0;
         for (int i = 0; i < 50; i++) {
-            int n = count(Block.getDrops(state, level, pos, null), item);
+            int n = count(Block.getDrops(state, level, pos, null, null, ItemStack.EMPTY), item);
             min = Math.min(min, n);
             max = Math.max(max, n);
         }

@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.Registry;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -32,10 +33,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.grower.TreeGrower;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -60,16 +60,18 @@ public final class GreekTrees implements ModInitializer {
     /** Dates hanging from the side of a palm trunk; cocoa behaviour, see {@link DateClusterBlock}. */
     public static final Block DATE_CLUSTER = block("date_cluster", DateClusterBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).randomTicks().strength(0.2f, 3.0f)
-                    .sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.POPPED));
+                    .sound(BlockSoundSets.WOOD).noOcclusion().pushReaction(PushReaction.POPPED));
     public static final Item DATE = item("date", props -> new BlockItem(DATE_CLUSTER, props
             .food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3f).build())
             .compostable(ContextIntProviders.COMPOSTABLE_LOW).useItemDescriptionPrefix()));
 
     /** Left over from eating an olive; thrown like a snowball, it hurts for 1.5 hearts. */
     public static final Item OLIVE_PIT = item("olive_pit",
-            props -> new OlivePitItem(props.compostable(ContextIntProviders.COMPOSTABLE_LOW)));
+            props -> new OlivePitItem(props.compostable(ContextIntProviders.COMPOSTABLE_LOW)
+                    .dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE)));
     /** Two pits on top of each other in the crafting grid; thrown it hurts for 3.5 hearts. */
-    public static final Item SHARPENED_OLIVE_PIT = item("sharpened_olive_pit", OlivePitItem::new);
+    public static final Item SHARPENED_OLIVE_PIT = item("sharpened_olive_pit",
+            props -> new OlivePitItem(props.dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE)));
     /** Olives hanging under the leaves of the olive tree. */
     public static final Block OLIVE_TWIG = block("olive_twig", HangingFruitBlock::new, fruitTwig(MapColor.COLOR_PURPLE));
     /** Edible, gives its pit back. */
@@ -187,8 +189,6 @@ public final class GreekTrees implements ModInitializer {
         CreativeModeTabEvents.modifyOutputEvent(vanillaTab("combat"))
                 .register(out -> out.insertAfter(Items.SNOWBALL, OLIVE_PIT, SHARPENED_OLIVE_PIT));
 
-        DispenserBlock.registerProjectileBehavior(OLIVE_PIT);
-        DispenserBlock.registerProjectileBehavior(SHARPENED_OLIVE_PIT);
         DevSelfTest.register();
     }
 
@@ -214,7 +214,7 @@ public final class GreekTrees implements ModInitializer {
             registerFeature(squareId, new GreekTreeFeature(squareShapes));
             square = WeightedList.of(ResourceKey.create(Registries.FEATURE, squareId));
         }
-        TreeGrower grower = new TreeGrower(treeId.toString(), WeightedList.of(ResourceKey.create(Registries.FEATURE, treeId)),
+        TreeGrower grower = new TreeGrower(WeightedList.of(ResourceKey.create(Registries.FEATURE, treeId)),
                 square, WeightedList.of(), null);
         registerSapling(name, p -> new GreekSaplingBlock(grower, growsOnSand, p));
     }
@@ -229,7 +229,7 @@ public final class GreekTrees implements ModInitializer {
         String saplingName = name + "_sapling";
         Block sapling = block(saplingName, factory,
                 BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak()
-                        .sound(SoundType.GRASS).pushReaction(PushReaction.POPPED));
+                        .sound(BlockSoundSets.GRASS).pushReaction(PushReaction.POPPED));
         Block potted = block("potted_" + saplingName, p -> new FlowerPotBlock(sapling, p),
                 BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.POPPED));
         Identifier itemId = id(saplingName);
@@ -247,7 +247,7 @@ public final class GreekTrees implements ModInitializer {
 
     private static BlockBehaviour.Properties fruitTwig(MapColor color) {
         return BlockBehaviour.Properties.of().mapColor(color).noCollision().randomTicks().instabreak()
-                .sound(SoundType.SWEET_BERRY_BUSH).pushReaction(PushReaction.POPPED);
+                .sound(BlockSoundSets.SWEET_BERRY_BUSH).pushReaction(PushReaction.POPPED);
     }
 
     private static ResourceKey<CreativeModeTab> vanillaTab(String name) {

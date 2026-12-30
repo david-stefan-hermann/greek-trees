@@ -204,7 +204,7 @@ public final class AriesOak {
 
     /** Mean trunk radius at height y: a slow narrowing from rMid to rTop, plus the flare at the foot. */
     private double radius(double y) {
-        double k = Mth.clamp(y / h, 0, 1), f = Math.max(0, 1 - y / flare);
+        double k = Math.clamp(y / h, 0, 1), f = Math.max(0, 1 - y / flare);
         return rTop + (rMid - rTop) * Math.pow(1 - k, 1.3) + (rBase - rMid) * f * f;
     }
 
